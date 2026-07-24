@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Church Song Library</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #F5F4EF; padding: 24px 12px;
+  }
+  #app {
+    max-width: 480px; margin: 0 auto; background: #fff; min-height: 520px;
+    border-radius: 16px; border: 1px solid #ECEAE3; overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04); position: relative;
+  }
+  .header {
+    padding: 20px 20px 8px; background: linear-gradient(180deg,#FAF9F6 0%,#fff 100%);
+    border-bottom: 1px solid #F0EEE7;
+  }
+  .header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand-icon {
+    width:34px; height:34px; border-radius:10px; background:#3C3489;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px;
+  }
+  .brand-title { margin:0; font-weight:600; font-size:16px; color:#222; }
+  .brand-sub { margin:0; font-size:12px; color:#9A988F; }
+  .btn { border:none; border-radius:10px; cursor:pointer; font-size:13px; font-weight:600; }
+  .btn-primary { background:#3C3489; color:#fff; padding:8px 14px; display:inline-flex; align-items:center; gap:6px; }
+  .icon-btn {
+    width:34px; height:34px; border-radius:10px; border:1px solid #E5E3DB; background:#fff;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; color:#8A8880; font-size:15px;
+  }
+  .icon-btn.admin-on { background:#EAF3DE; color:#27500A; border-color:#EAF3DE; }
+  .search-wrap { position:relative; margin-bottom:12px; }
+  .search-wrap input {
+    width:100%; height:40px; padding:0 12px 0 36px; border:1px solid #E5E3DB; border-radius:10px;
+    font-size:14px; background:#FAF9F6; outline:none;
+  }
+  .search-icon { position:absolute; left:12px; top:11px; color:#B5B3AA; font-size:14px; }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; padding-bottom:10px; }
+  .pill {
+    padding:5px 12px; border-radius:20px; font-size:12.5px; font-weight:500; cursor:pointer;
+    border:1px solid #E5E3DB; background:#fff; color:#8A8880;
+  }
+  .pill.active { border-color:transparent; }
+  .list { padding:16px 20px 20px; }
+  .song-card {
+    padding:12px 14px; border:1px solid #EFEDE6; border-radius:12px; margin-bottom:8px;
+    cursor:pointer; display:flex; align-items:center; gap:12px;
+  }
+  .song-avatar { width:38px; height:38px; min-width:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .song-title { margin:0; font-weight:600; font-size:14.5px; color:#222; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .song-artist { margin:2px 0 6px; font-size:12.5px; color:#9A988F; }
+  .badge { display:inline-flex; align-items:center; font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; margin-right:6px; }
+  .empty { text-align:center; padding:3rem 0; color:#9A988F; font-size:14px; }
+  .detail-header, .form-header {
+    padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #F0EEE7;
+  }
+  .back-btn { border:none; background:none; cursor:pointer; font-size:14px; color:#3C3489; font-weight:600; display:flex; align-items:center; gap:4px; padding:0; }
+  .detail-body { padding:24px 20px; }
+  .detail-title { margin:0 0 8px; font-size:21px; font-weight:600; color:#222; }
+  .lyrics-text { white-space:pre-wrap; font-size:15.5px; line-height:1.85; color:#333; margin:0; }
+  .form-body { padding:20px; display:flex; flex-direction:column; gap:12px; }
+  label.field-label { font-size:12.5px; font-weight:600; color:#8A8880; margin-bottom:5px; display:block; }
+  input[type=text], textarea, select {
+    width:100%; padding:0 12px; border:1px solid #E5E3DB; border-radius:9px; font-size:14px; outline:none; box-sizing:border-box;
+    font-family:inherit; background:#fff;
+  }
+  input[type=text] { height:40px; }
+  select { height:40px; }
+  textarea { padding:12px; line-height:1.6; resize:vertical; }
+  .row2 { display:flex; gap:12px; }
+  .row2 > div { flex:1; }
+  .error-box { color:#A32D2D; background:#FCEBEB; font-size:13px; padding:8px 12px; border-radius:8px; margin:0; }
+  .modal-overlay {
+    position:absolute; inset:0; background:rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center;
+    z-index:10; border-radius:16px;
+  }
+  .modal-box { background:#fff; border-radius:14px; padding:24px; width:80%; max-width:280px; box-shadow:0 8px 24px rgba(0,0,0,.15); }
+  .modal-title { display:flex; align-items:center; gap:8px; margin-bottom:4px; font-weight:600; font-size:15px; color:#222; }
+  .modal-sub { margin:0 0 12px; font-size:12.5px; color:#9A988F; }
+  #pinInput { height:42px; font-size:18px; letter-spacing:6px; text-align:center; margin-bottom:8px; }
+  .modal-actions { display:flex; gap:8px; }
+  .modal-actions button { flex:1; height:38px; border-radius:9px; font-size:13.5px; cursor:pointer; }
+  .btn-cancel { border:1px solid #E5E3DB; background:#fff; color:#666; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- LIST VIEW -->
+  <div id="view-list">
+    <div class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">&#9835;</div>
+          <div>
+            <p class="brand-title">Song library</p>
+            <p class="brand-sub"><span id="songCount">0</span> songs</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="adminToggleBtn" class="icon-btn" title="Admin login">&#128274;</button>
+          <button id="addBtn" class="btn btn-primary">+ Add</button>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Search songs, artist, or lyrics" />
+      </div>
+      <div class="pills" id="categoryPills"></div>
+      <div class="pills" id="languagePills"></div>
+    </div>
+    <div class="list" id="songList"></div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="view-detail" class="hidden">
+    <div class="detail-header">
+      <button class="back-btn" id="detailBackBtn">&larr; Back</button>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="editBtn">&#9998;</button>
+        <button class="icon-btn" id="deleteBtn" style="background:#FCEBEB; border-color:#F5D8D8; color:#A32D2D;">&#128465;</button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <h2 class="detail-title" id="detailTitle"></h2>
+      <div id="detailBadges" style="margin-bottom:1.5rem; display:flex; gap:6px; align-items:center; flex-wrap:wrap;"></div>
+      <pre class="lyrics-text" id="detailLyrics"></pre>
+    </div>
+  </div>
+
+  <!-- FORM VIEW -->
+  <div id="view-form" class="hidden">
+    <div class="form-header">
+      <button class="back-btn" id="formCancelBtn" style="color:#8A8880;">&#10005; Cancel</button>
+      <span id="formTitle" style="font-weight:600; font-size:15px; color:#222;">Add song</span>
+      <button class="btn btn-primary" id="saveBtn">&#10003; Save</button>
+    </div>
+    <div class="form-body">
+      <p class="error-box hidden" id="formError"></p>
+      <div>
+        <label class="field-label">Song title</label>
+        <input type="text" id="fTitle" placeholder="e.g. Great Are You Lord" />
+      </div>
+      <div>
+        <label class="field-label">Artist / composer</label>
+        <input type="text" id="fArtist" placeholder="Optional" />
+      </div>
+      <div class="row2">
+        <div>
+          <label class="field-label">Category</label>
+          <select id="fCategory"></select>
+        </div>
+        <div>
+          <label class="field-label">Language</label>
+          <select id="fLanguage"></select>
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Lyrics</label>
+        <textarea id="fLyrics" rows="13" placeholder="Paste or type lyrics here"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN MODAL -->
+  <div id="pinModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-title">&#128274; Admin PIN</div>
+      <p class="modal-sub">Enter mo yung PIN para makapag-add o mag-edit.</p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="****" />
+      <p class="error-box hidden" id="pinError"></p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="pinCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="pinSubmitBtn" style="flex:1;">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ JSONBLOB SETUP ============ -->
+<!-- Palitan yung URL sa ibaba ng sarili mong jsonblob URL galing sa jsonblob.com -->
+<!-- Halimbawa: https://jsonblob.com/api/jsonBlob/1234567890123456789 -->
+<script>
+  const STORAGE_URL = "https://jsonblob.com/api/jsonBlob/PASTE_MO_DITO_YUNG_ID";
+</script>
+
+<!-- ============ APP LOGIC ============ -->
+<script>
+  const ADMIN_PIN = "0226";
+  const CATEGORIES = ['Worship','Praise','Hymn','Youth','Christmas','Other'];
+  const LANGUAGES = ['English','Tagalog','Bilingual'];
+  const CAT_COLORS = {
+    Worship:{bg:'#EEEDFE',text:'#3C3489'}, Praise:{bg:'#FAEEDA',text:'#854F0B'},
+    Hymn:{bg:'#E1F5EE',text:'#085041'}, Youth:{bg:'#FBEAF0',text:'#72243E'},
+    Christmas:{bg:'#EAF3DE',text:'#27500A'}, Other:{bg:'#F1EFE8',text:'#444441'}
+  };
+  const LANG_COLORS = {
+    English:{bg:'#E6F1FB',text:'#0C447C'}, Tagalog:{bg:'#FAECE7',text:'#993C1D'}, Bilingual:{bg:'#FBEAF0',text:'#993556'}
+  };
+
+  let songs = [];
+  let categoryFilter = 'All';
+  let languageFilter = 'All';
+  let isAdmin = false;
+  let selectedId = null;
+  let editingId = null;
+  let pendingAction = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function showView(name) {
+    $('view-list').classList.toggle('hidden', name !== 'list');
+    $('view-detail').classList.toggle('hidden', name !== 'detail');
+    $('view-form').classList.toggle('hidden', name !== 'form');
+  }
+
+  function badge(label, colors) {
+    return `<span class="badge" style="background:${colors.bg}; color:${colors.text}">${label}</span>`;
+  }
+
+  function renderPills() {
+    const catHtml = ['All', ...CATEGORIES].map(cat => {
+      const active = categoryFilter === cat;
+      const colors = cat === 'All' ? {bg:'#222',text:'#fff'} : CAT_COLORS[cat];
+      return `<button class="pill ${active?'active':''}" data-cat="${cat}" style="${active?`background:${colors.bg};color:${colors.text}`:''}">${cat}</button>`;
+    }).join('');
+    $('categoryPills').innerHTML = catHtml;
+
+    const langHtml = ['All', ...LANGUAGES].map(lang => {
+      const active = languageFilter === lang;
+      const colors = lang === 'All' ? {bg:'#222',text:'#fff'} : LANG_COLORS[lang];
+      return `<button class="pill ${active?'active':''}" data-lang="${lang}" style="${active?`background:${colors.bg};color:${colors.text}`:''}">${lang === 'All' ? 'All languages' : lang}</button>`;
+    }).join('');
+    $('languagePills').innerHTML = langHtml;
+
+    document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { categoryFilter = b.dataset.cat; renderAll(); });
+    document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { languageFilter = b.dataset.lang; renderAll(); });
+  }
+
+  function renderList() {
+    const search = $('searchInput').value.toLowerCase();
+    const filtered = songs.filter(s => {
+      const matchesSearch = !search || s.title.toLowerCase().includes(search) ||
+        (s.artist||'').toLowerCase().includes(search) || s.lyrics.toLowerCase().includes(search);
+      const matchesCat = categoryFilter === 'All' || s.category === categoryFilter;
+      const matchesLang = languageFilter === 'All' || s.language === languageFilter;
+      return matchesSearch && matchesCat && matchesLang;
+    });
+
+    $('songCount').textContent = songs.length;
+
+    if (filtered.length === 0) {
+      $('songList').innerHTML = `<div class="empty">${songs.length===0 ? 'Wala pang songs. Mag-add ka.' : 'Walang match sa search mo.'}</div>`;
+      return;
+    }
+
+    $('songList').innerHTML = filtered.map(s => {
+      const cc = CAT_COLORS[s.category] || CAT_COLORS.Other;
+      const lc = LANG_COLORS[s.language] || LANG_COLORS.English;
+      return `
+        <div class="song-card" data-id="${s.id}">
+          <div class="song-avatar" style="background:${cc.bg}; color:${cc.text}">&#9835;</div>
+          <div style="flex:1; min-width:0;">
+            <p class="song-title">${escapeHtml(s.title)}</p>
+            ${s.artist ? `<p class="song-artist">${escapeHtml(s.artist)}</p>` : ''}
+            <div style="margin-top:${s.artist?'0':'6px'}">
+              ${badge(s.category, cc)} ${badge(s.language||'English', lc)}
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    document.querySelectorAll('.song-card').forEach(el => {
+      el.onclick = () => openDetail(el.dataset.id);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function renderAll() {
+    renderPills();
+    renderList();
+  }
+
+  function openDetail(id) {
+    selectedId = id;
+    const s = songs.find(x => x.id === id);
+    if (!s) return;
+    $('detailTitle').textContent = s.title;
+    const cc = CAT_COLORS[s.category] || CAT_COLORS.Other;
+    const lc = LANG_COLORS[s.language] || LANG_COLORS.English;
+    $('detailBadges').innerHTML = (s.artist ? `<span style="font-size:13px;color:#9A988F;">${escapeHtml(s.artist)}</span>` : '') +
+      badge(s.category, cc) + badge(s.language||'English', lc);
+    $('detailLyrics').textContent = s.lyrics;
+    showView('detail');
+  }
+
+  function openForm(song) {
+    editingId = song ? song.id : null;
+    $('formTitle').textContent = song ? 'Edit song' : 'Add song';
+    $('fTitle').value = song ? song.title : '';
+    $('fArtist').value = song ? (song.artist||'') : '';
+    $('fCategory').value = song ? (song.category||'Worship') : 'Worship';
+    $('fLanguage').value = song ? (song.language||'English') : 'English';
+    $('fLyrics').value = song ? song.lyrics : '';
+    $('formError').classList.add('hidden');
+    showView('form');
+  }
+
+  async function persistSongs() {
+    await fetch(STORAGE_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(songs)
+    });
+  }
+
+  async function saveSong() {
+    const title = $('fTitle').value.trim();
+    const lyrics = $('fLyrics').value.trim();
+    if (!title || !lyrics) {
+      $('formError').textContent = 'Title and lyrics are required.';
+      $('formError').classList.remove('hidden');
+      return;
+    }
+    const data = {
+      title, artist: $('fArtist').value.trim(), category: $('fCategory').value,
+      language: $('fLanguage').value, lyrics, updatedAt: Date.now()
+    };
+    try {
+      if (editingId) {
+        const idx = songs.findIndex(s => s.id === editingId);
+        if (idx !== -1) songs[idx] = { ...songs[idx], ...data };
+      } else {
+        data.id = 'song_' + Date.now();
+        songs.push(data);
+      }
+      await persistSongs();
+      songs.sort((a,b) => a.title.localeCompare(b.title));
+      renderAll();
+      showView('list');
+    } catch (e) {
+      $('formError').textContent = 'Could not save. Check your storage URL setup.';
+      $('formError').classList.remove('hidden');
+    }
+  }
+
+  async function deleteSong(id) {
+    try {
+      songs = songs.filter(s => s.id !== id);
+      await persistSongs();
+      renderAll();
+      showView('list');
+    } catch (e) {}
+  }
+
+  function requireAdmin(action) {
+    if (isAdmin) { action(); return; }
+    pendingAction = action;
+    $('pinInput').value = '';
+    $('pinError').classList.add('hidden');
+    $('pinModal').classList.remove('hidden');
+    $('pinInput').focus();
+  }
+
+  function submitPin() {
+    if ($('pinInput').value === ADMIN_PIN) {
+      isAdmin = true;
+      $('adminToggleBtn').classList.add('admin-on');
+      $('adminToggleBtn').innerHTML = '&#128275;';
+      $('pinModal').classList.add('hidden');
+      if (pendingAction) { pendingAction(); pendingAction = null; }
+    } else {
+      $('pinError').textContent = 'Mali ang PIN. Subukan ulit.';
+      $('pinError').classList.remove('hidden');
+    }
+  }
+
+  // populate selects
+  CATEGORIES.forEach(c => $('fCategory').innerHTML += `<option value="${c}">${c}</option>`);
+  LANGUAGES.forEach(l => $('fLanguage').innerHTML += `<option value="${l}">${l}</option>`);
+
+  // events
+  $('searchInput').oninput = renderList;
+  $('addBtn').onclick = () => requireAdmin(() => openForm(null));
+  $('adminToggleBtn').onclick = () => {
+    if (isAdmin) {
+      isAdmin = false;
+      $('adminToggleBtn').classList.remove('admin-on');
+      $('adminToggleBtn').innerHTML = '&#128274;';
+    } else {
+      requireAdmin(() => {});
+    }
+  };
+  $('detailBackBtn').onclick = () => showView('list');
+  $('editBtn').onclick = () => requireAdmin(() => { const s = songs.find(x=>x.id===selectedId); openForm(s); });
+  $('deleteBtn').onclick = () => requireAdmin(() => deleteSong(selectedId));
+  $('formCancelBtn').onclick = () => showView('list');
+  $('saveBtn').onclick = saveSong;
+  $('pinCancelBtn').onclick = () => $('pinModal').classList.add('hidden');
+  $('pinSubmitBtn').onclick = submitPin;
+  $('pinInput').onkeydown = (e) => { if (e.key === 'Enter') submitPin(); };
+  $('pinInput').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g,''); };
+
+  // load songs from jsonblob storage
+  async function loadSongs() {
+    try {
+      const res = await fetch(STORAGE_URL);
+      if (!res.ok) throw new Error('fetch failed');
+      const data = await res.json();
+      songs = Array.isArray(data) ? data : [];
+      songs.sort((a,b) => a.title.localeCompare(b.title));
+      renderAll();
+    } catch (e) {
+      $('songList').innerHTML = `<div class="empty">Hindi pa naka-connect sa storage. Sundin yung setup steps sa README.</div>`;
+    }
+  }
+
+  loadSongs();
+  // refresh every 15s so updates from others eventually show up
+  setInterval(loadSongs, 15000);
+</script>
+</body>
+</html>
